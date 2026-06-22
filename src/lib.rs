@@ -979,11 +979,8 @@ impl App {
 
                 let base_mint = env.token_account_mint(&cfg.market_base_ta);
 
-                let (b_to_a, user_base_ta, user_quote_ta) = if src_token.addr == base_mint {
-                    (false, src_ata, dst_ata)
-                } else {
-                    (true, dst_ata, src_ata)
-                };
+                let (b_to_a, user_base_ta, user_quote_ta) =
+                    if src_token.addr == base_mint { (false, src_ata, dst_ata) } else { (true, dst_ata, src_ata) };
 
                 Instruction {
                     program_id: Pubkey::new_from_array(magnus_shared::pmm_bisonfi::id().to_bytes()),
@@ -1041,11 +1038,8 @@ impl App {
                 let quote_mint = env.token_account_mint(&cfg.quote_ta);
 
                 // is_bid: true when buying base with quote
-                let (is_bid, base_account, quote_account) = if src_token.addr == quote_mint {
-                    (true, dst_ata, src_ata)
-                } else {
-                    (false, src_ata, dst_ata)
-                };
+                let (is_bid, base_account, quote_account) =
+                    if src_token.addr == quote_mint { (true, dst_ata, src_ata) } else { (false, src_ata, dst_ata) };
 
                 Instruction {
                     program_id: Pubkey::new_from_array(magnus_shared::pmm_goonfi::id().to_bytes()),

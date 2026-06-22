@@ -14,7 +14,19 @@ Supported Prop AMMs:
 
 Swaps and benchmarks can be done through direct offchain calls, or alternatively through CPI calls from an onchain router - [magnus-router](https://github.com/LimeChain/magnus/tree/master/crates/router). Additionally, Router CPI calls can be spoofed as one of the following aggregators: Jupiter, Okx, Dflow or Titan. Some Prop AMMs tend to provide different — preferential — rates for whitelisted set of addresses. Depending on who's the source of CPI, you might get different rates.
 
-The swaps and benchmarks can be done with the local static accounts/programs stored at [./cfg/](./cfg/) or with the current live ones by fetching them on-the-go. By default all swaps & benchmark simulations are done with real-time accounts/programs. The markets for each Prop AMM are specified in [./cfg/setup.toml](./cfg/setup.toml).
+The swaps and benchmarks can be done with the local static accounts/programs stored at [./cfg/](./cfg/) or with the current live ones by fetching them on-the-go. By default all swaps & benchmark simulations are done with real-time accounts/programs. For deterministic offline runs, pass `--jit-accounts=false --jit-programs=false`. The markets for each Prop AMM are specified in [./cfg/setup.toml](./cfg/setup.toml).
+
+## Agent / Offline Quickstart
+
+This repo is intended to be friendly to Codex, OpenCode, and other sandboxed coding agents. Prefer local fixtures unless live RPC access is explicitly required.
+
+```sh
+make test-fast       # cargo test --lib
+make smoke-offline   # CLI smoke test using cfg/accounts and cfg/programs
+make check           # fmt-check + clippy + test-fast + smoke-offline
+```
+
+Read [AGENTS.md](./AGENTS.md) for repository-specific agent instructions and [ARCHITECT.md](./ARCHITECT.md) for the market-structure research architecture.
 
 ![all](./assets/all_rate.png)
 _Figure 1: Exchange rates for WSOL -> USDC at discrete slot `401101387`, with spoofed CPI call as Jupiter._

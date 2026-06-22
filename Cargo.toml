@@ -24,8 +24,8 @@ eyre = "0.6.12"
 indexmap = { version = "2.13.0", features = ["serde"] }
 indicatif = "0.18.3"
 litesvm = "0.10.0"
-magnus-router-client = { git = "https://git@github.com/limechain/magnus.git", branch = "extend-router-ixs" }
-magnus-shared = { git = "https://git@github.com/limechain/magnus.git", branch = "extend-router-ixs" }
+magnus-router-client = { git = "https://github.com/limechain/magnus.git", rev = "9ecd34b634031f5dfdf5747c33a329605ea6e7c4" }
+magnus-shared = { git = "https://github.com/limechain/magnus.git", rev = "9ecd34b634031f5dfdf5747c33a329605ea6e7c4" }
 polars = { version = "0.52", features = ["parquet"] }
 secrecy = "0.10.3"
 serde = { version = "1.0.228", features = ["derive"] }
