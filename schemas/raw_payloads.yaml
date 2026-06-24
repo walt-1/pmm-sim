@@ -1,0 +1,66 @@
+name: raw_payloads
+version: 1
+description: Immutable source artifacts used to build normalized tables.
+primary_key:
+  - payload_id
+fields:
+  - name: payload_id
+    type: utf8
+    nullable: false
+    description: Stable raw artifact identifier.
+  - name: experiment_id
+    type: utf8
+    nullable: false
+    description: Producing or ingesting experiment run.
+  - name: source
+    type: utf8
+    nullable: false
+    description: Source system or tool name.
+  - name: source_type
+    type: utf8
+    nullable: false
+    description: Artifact type, such as legacy_benchmark_parquet or rpc_transaction_json.
+  - name: observed_at_wallclock
+    type: datetime_ms
+    nullable: true
+    description: Wallclock observation time when known.
+  - name: slot
+    type: uint64
+    nullable: true
+    description: Solana slot associated with the artifact.
+  - name: signature
+    type: utf8
+    nullable: true
+    description: Transaction signature when applicable.
+  - name: endpoint_or_method
+    type: utf8
+    nullable: true
+    description: RPC method, API endpoint, or local command family.
+  - name: request_hash
+    type: utf8
+    nullable: true
+    description: SHA-256 hash of the request payload when available.
+  - name: response_hash
+    type: utf8
+    nullable: false
+    description: SHA-256 hash of the response or artifact bytes.
+  - name: payload_uri
+    type: utf8
+    nullable: false
+    description: Relative or absolute path to the raw artifact.
+  - name: payload_format
+    type: utf8
+    nullable: false
+    description: parquet, json, csv, or another concrete format.
+  - name: compression
+    type: utf8
+    nullable: true
+    description: Compression codec when known.
+  - name: config_hash
+    type: utf8
+    nullable: false
+    description: SHA-256 hash of the config used for normalization.
+  - name: git_sha
+    type: utf8
+    nullable: false
+    description: Git commit for the normalizer or generator.

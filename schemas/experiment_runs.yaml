@@ -1,0 +1,46 @@
+name: experiment_runs
+version: 1
+description: One row per benchmark, normalization, ingestion, decoder, or report run.
+primary_key:
+  - experiment_id
+fields:
+  - name: experiment_id
+    type: utf8
+    nullable: false
+    description: Stable run identifier.
+  - name: run_type
+    type: utf8
+    nullable: false
+    description: Run category, such as legacy_benchmark_normalization.
+  - name: started_at_wallclock
+    type: datetime_ms
+    nullable: true
+    description: Wallclock start time when known.
+  - name: completed_at_wallclock
+    type: datetime_ms
+    nullable: true
+    description: Wallclock completion time when known.
+  - name: status
+    type: utf8
+    nullable: false
+    description: completed, failed, partial, or unknown.
+  - name: config_hash
+    type: utf8
+    nullable: false
+    description: SHA-256 hash of the config used for normalization.
+  - name: git_sha
+    type: utf8
+    nullable: false
+    description: Git commit for the normalizer or generator.
+  - name: command
+    type: utf8
+    nullable: true
+    description: Command or inferred command that produced the source artifact.
+  - name: parameters_uri
+    type: utf8
+    nullable: true
+    description: URI for structured run parameters when available.
+  - name: notes
+    type: utf8
+    nullable: true
+    description: Free-form notes about inference or limitations.

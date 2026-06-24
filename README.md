@@ -26,7 +26,25 @@ make smoke-offline   # CLI smoke test using cfg/accounts and cfg/programs
 make check           # fmt-check + clippy + test-fast + smoke-offline
 ```
 
-Read [AGENTS.md](./AGENTS.md) for repository-specific agent instructions and [ARCHITECT.md](./ARCHITECT.md) for the market-structure research architecture.
+Read [AGENTS.md](./AGENTS.md) for repository-specific agent instructions, [ARCHITECT.md](./ARCHITECT.md) for the market-structure research architecture, and [docs/question_inventory.md](./docs/question_inventory.md) for the living list of questions the repo can currently answer.
+
+Phase 1 architecture scripts normalize existing benchmark parquet and generate a deterministic BisonFi versus HumidiFi v3 report:
+
+```sh
+PYTHON=.venv/bin/python make phase1-check
+```
+
+The scripts write regenerated outputs under `datasets/normalized/` and `datasets/reports/`, then validate the normalized parquet tables against [schemas](./schemas). The cost vocabulary lives in [docs/methodology.md](./docs/methodology.md), and the Phase 1 table relationships are documented in [docs/data_model.md](./docs/data_model.md).
+
+New benchmark runs also write `*.parquet.meta.json` sidecars next to their parquet files so normalization can use explicit provenance instead of filename inference.
+
+Phase 2 adds config-driven benchmark profiles around the Rust execution kernel:
+
+```sh
+PYTHON=.venv/bin/python make phase2-check
+```
+
+Profile config lives in [cfg/pairs.toml](./cfg/pairs.toml), [cfg/amount_grids.toml](./cfg/amount_grids.toml), and [cfg/benchmark_profiles.toml](./cfg/benchmark_profiles.toml). The workflow is documented in [docs/benchmark_profiles.md](./docs/benchmark_profiles.md), and DuckDB-compatible views live in [sql/views/normalized_views.sql](./sql/views/normalized_views.sql). If DuckDB is installed, `make duckdb-views-check` validates the SQL views over the normalized parquet outputs.
 
 ![all](./assets/all_rate.png)
 _Figure 1: Exchange rates for WSOL -> USDC at discrete slot `401101387`, with spoofed CPI call as Jupiter._

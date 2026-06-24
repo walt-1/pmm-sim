@@ -1,0 +1,47 @@
+# Repeatable benchmark profiles for the external Phase 2 runner.
+
+[defaults]
+setup_path = "cfg/setup.toml"
+datasets_path = "datasets/raw/benchmarks"
+jit_accounts = false
+jit_programs = false
+
+[[account_snapshots]]
+id = "local-fixtures"
+description = "Committed local account/program fixtures. Slot is inferred by the Rust harness from account metadata."
+slot_hint = 401101387
+accounts_path = "cfg/accounts"
+programs_path = "cfg/programs"
+
+[[profiles]]
+id = "smoke_offline"
+description = "Fast deterministic profile for validating orchestration without live RPC."
+enabled = true
+pairs = ["wsol_usdc"]
+pmms = ["bisonfi"]
+amount_grid = "smoke_wsol"
+callers = ["magnus", "direct"]
+swap_modes = ["exact-in"]
+snapshots = ["local-fixtures"]
+
+[[profiles]]
+id = "caller_matrix_wsol_usdc"
+description = "WSOL/USDC caller-identity matrix across local fixtures."
+enabled = true
+pairs = ["wsol_usdc"]
+pmms = ["bisonfi", "humidifi-swap-v3"]
+amount_grid = "standard_wsol"
+callers = ["magnus", "jupiter", "dflow", "okxlabs", "titan", "direct"]
+swap_modes = ["exact-in"]
+snapshots = ["local-fixtures"]
+
+[[profiles]]
+id = "exact_out_placeholder"
+description = "Documents the desired exact-out profile shape. Disabled until the Rust execution kernel exposes exact-out safely."
+enabled = false
+pairs = ["wsol_usdc"]
+pmms = ["bisonfi", "humidifi-swap-v3"]
+amount_grid = "smoke_wsol"
+callers = ["magnus"]
+swap_modes = ["exact-out"]
+snapshots = ["local-fixtures"]

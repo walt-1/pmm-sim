@@ -1,0 +1,126 @@
+name: quote_observations
+version: 1
+description: Quotes returned by aggregators or direct venue simulation interfaces.
+primary_key:
+  - observation_id
+fields:
+  - name: observation_id
+    type: utf8
+    nullable: false
+    description: Stable quote identifier.
+  - name: experiment_id
+    type: utf8
+    nullable: false
+    description: Quote sampling run that produced the row.
+  - name: request_at_wallclock
+    type: datetime_ms
+    nullable: false
+    description: Local request timestamp.
+  - name: response_at_wallclock
+    type: datetime_ms
+    nullable: true
+    description: Local response timestamp.
+  - name: api_latency_ms
+    type: float64
+    nullable: true
+    description: Request-response latency in milliseconds.
+  - name: slot
+    type: uint64
+    nullable: true
+    description: Slot associated with the quote when provided.
+  - name: context_slot
+    type: uint64
+    nullable: true
+    description: Aggregator or RPC context slot when provided.
+  - name: pair
+    type: utf8
+    nullable: false
+    description: Canonical pair label.
+  - name: input_mint
+    type: utf8
+    nullable: false
+    description: Input token mint.
+  - name: output_mint
+    type: utf8
+    nullable: false
+    description: Output token mint.
+  - name: amount_in
+    type: float64
+    nullable: false
+    description: Human-unit input amount.
+  - name: quoted_amount_out
+    type: float64
+    nullable: false
+    description: Human-unit quoted output amount.
+  - name: venue
+    type: utf8
+    nullable: true
+    description: Primary venue label when known.
+  - name: aggregator
+    type: utf8
+    nullable: true
+    description: Aggregator label when applicable.
+  - name: caller_identity
+    type: utf8
+    nullable: true
+    description: Caller, integrator, or spoofed identity.
+  - name: route_type
+    type: utf8
+    nullable: true
+    description: direct, single-hop, multi-hop, split, or unknown.
+  - name: swap_mode
+    type: utf8
+    nullable: false
+    description: exact-in or exact-out.
+  - name: slippage_bps
+    type: float64
+    nullable: true
+    description: User or API slippage setting.
+  - name: fee_bps
+    type: float64
+    nullable: true
+    description: Venue fee in basis points when known.
+  - name: platform_fee_bps
+    type: float64
+    nullable: true
+    description: Platform fee in basis points when known.
+  - name: referral_fee_bps
+    type: float64
+    nullable: true
+    description: Referral or wallet fee in basis points when known.
+  - name: gasless_or_payer_flag
+    type: bool
+    nullable: true
+    description: Whether a third party pays transaction fees.
+  - name: route_exclusion_params
+    type: utf8
+    nullable: true
+    description: Serialized route exclusions or filters.
+  - name: raw_route_hash
+    type: utf8
+    nullable: true
+    description: Hash of the raw route payload.
+  - name: spread_bps
+    type: float64
+    nullable: true
+    description: Quote spread versus selected reference when available.
+  - name: source
+    type: utf8
+    nullable: false
+    description: API, tool, or service that produced the quote.
+  - name: source_version
+    type: utf8
+    nullable: true
+    description: API or client version when known.
+  - name: raw_payload_id
+    type: utf8
+    nullable: false
+    description: Raw artifact row used to build this normalized row.
+  - name: config_hash
+    type: utf8
+    nullable: false
+    description: SHA-256 hash of config used for normalization.
+  - name: git_sha
+    type: utf8
+    nullable: false
+    description: Git commit for the normalizer or generator.

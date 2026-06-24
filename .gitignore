@@ -9,7 +9,11 @@ sbf_trace_dir/
 # Generated research outputs. Existing tracked parquet fixtures remain tracked;
 # force-add intentionally promoted fixtures with `git add -f`.
 datasets/**/*.parquet
+datasets/**/*.parquet.meta.json
 datasets/plots/
-datasets/raw/
-datasets/normalized/
-datasets/reports/
+datasets/raw/*
+!datasets/raw/.gitkeep
+datasets/normalized/*
+!datasets/normalized/.gitkeep
+datasets/reports/*
+!datasets/reports/.gitkeep

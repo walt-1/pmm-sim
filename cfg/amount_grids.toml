@@ -1,0 +1,26 @@
+# Human-unit benchmark amount grids. The Rust benchmark converts these into raw
+# token amounts using the input token decimals.
+
+[[amount_grids]]
+id = "smoke_wsol"
+token = "wsol"
+description = "Very small WSOL grid for local smoke tests."
+range = [1.0, 2.0, 1.0]
+
+[[amount_grids]]
+id = "standard_wsol"
+token = "wsol"
+description = "Moderate WSOL research grid for local fixture sweeps."
+range = [1.0, 4000.0, 5.0]
+
+[[amount_grids]]
+id = "smoke_stable"
+token = "usdt"
+description = "Very small stablecoin grid for local smoke tests."
+range = [100.0, 200.0, 100.0]
+
+[[amount_grids]]
+id = "standard_stable"
+token = "usdt"
+description = "Moderate stablecoin research grid."
+range = [100.0, 40000.0, 50.0]

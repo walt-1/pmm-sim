@@ -6,6 +6,10 @@ This repository should evolve from a PropAMM benchmark tool into a disciplined o
 
 The core question is not only which PMM quotes best at one slot. The target system should measure how flow moves across venues, routers, market makers, fees, transaction landing paths, and liquidity states over time.
 
+The living inventory of questions that the repo can answer today is maintained
+in `docs/question_inventory.md`. Update that file whenever a new capability
+adds a reproducible question-answering surface.
+
 ## Current State
 
 The current repository is strongest at local black-box simulation:
@@ -26,6 +30,8 @@ The broader system should answer:
 ## Target Architecture
 
 Keep this as a single research monorepo for now. Split components only if they become production services with different deployment and lifecycle requirements.
+
+Treat the existing Rust benchmark harness as the execution kernel. It should remain small, deterministic, and focused on simulation. Build orchestration, normalization, schema validation, SQL views, and reports around it first. Change the core Rust code only when the needed behavior cannot be achieved cleanly through configuration, sidecar metadata, wrapper commands, or downstream normalization.
 
 Do not start by moving the existing Rust code into a new directory layout. That creates churn before the data model is proven. The first structural change should be additive:
 
@@ -466,6 +472,7 @@ Reports should be deterministic and reproducible. Standard outputs:
 8. **Measure uncertainty.** Report distributions and confidence intervals, not only means.
 9. **Cost formulas are part of the protocol.** Every report must specify reference price, fee assumptions, and one-way versus round-trip treatment.
 10. **Test attribution before trusting scale.** A large decoded dataset is useless if route and fee attribution are wrong.
+11. **Protect the execution kernel.** Prefer additive wrappers, config files, metadata sidecars, validators, and downstream transforms over refactoring the working Rust simulation path. Refactor core code only when the existing CLI cannot express the required experiment safely or deterministically.
 
 ## Phased Plan
 
@@ -479,12 +486,14 @@ Reports should be deterministic and reproducible. Standard outputs:
 
 ### Phase 2: Harden the Benchmark Harness
 
-- Move benchmark logic behind stable commands.
-- Add multi-slot and multi-pair sweeps.
-- Add amount-grid profiles.
+- Keep the current single-run Rust benchmark behavior stable and treat it as the execution kernel.
+- Add stable wrapper commands for repeatable benchmark profiles.
+- Add multi-slot and multi-pair sweeps through external orchestration first.
+- Add amount-grid profiles as config data.
 - Add exact-in and exact-out profiles.
 - Add schema validation for benchmark outputs.
 - Add DuckDB-compatible views for research queries.
+- Only move logic into Rust when wrapper orchestration or config-driven runs cannot provide deterministic behavior.
 
 ### Phase 3: Add Aggregator Sampling
 

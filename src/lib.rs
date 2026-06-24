@@ -12,7 +12,9 @@ pub mod misc;
 use std::{
     collections::HashMap,
     fs::{self, File},
+    io::Read,
     path::Path,
+    process::Command,
     thread,
 };
 
@@ -23,6 +25,8 @@ use magnus_router_client::types::SwapArgs;
 use magnus_shared::{Dex, Route};
 use polars::prelude::{Column, DataFrame, ParquetWriter};
 use secrecy::{ExposeSecret, SecretString};
+use serde::Serialize;
+use sha2::{Digest, Sha256};
 use solana_client::rpc_client::RpcClient;
 use solana_sdk::{account::Account, instruction::Instruction, pubkey, pubkey::Pubkey, transaction::Transaction};
 use tracing::{debug, info, warn};
@@ -438,6 +442,58 @@ pub struct BenchmarkRecord {
     compute_units: u64,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct BenchmarkTokenMetadata {
+    symbol: String,
+    mint: String,
+    decimals: u8,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BenchmarkRangeMetadata {
+    human: [f64; 3],
+    raw: [u64; 3],
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BenchmarkMetadata {
+    schema_version: u8,
+    command: String,
+    output_path: String,
+    benchmark_time: String,
+    slot: u64,
+    pmm: String,
+    market: String,
+    caller_identity: String,
+    call_type: String,
+    spoof: Option<String>,
+    src_token: BenchmarkTokenMetadata,
+    dst_token: BenchmarkTokenMetadata,
+    amount_range: BenchmarkRangeMetadata,
+    record_count: usize,
+    warning_count: u64,
+    jit_accounts: bool,
+    jit_programs: bool,
+    jitodontfront: bool,
+    jitodontfront_acc: String,
+    account_source: String,
+    program_source: String,
+    setup_path: String,
+    accounts_path: String,
+    programs_path: String,
+    config_hash: String,
+    git_sha: String,
+}
+
+impl BenchmarkMetadata {
+    pub fn save_for_parquet(&self, parquet_path: &str) -> eyre::Result<()> {
+        let path = format!("{parquet_path}.meta.json");
+        let file = File::create(path)?;
+        serde_json::to_writer_pretty(file, self)?;
+        Ok(())
+    }
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct Benchmark {
     records: Vec<BenchmarkRecord>,
@@ -494,6 +550,10 @@ impl Benchmark {
         &self.time
     }
 
+    pub fn range_raw(&self) -> [u64; 3] {
+        self.range
+    }
+
     pub fn save(&self) -> eyre::Result<()> {
         let df = DataFrame::new(vec![
             Column::new("slot".into(), self.records.iter().map(|r| r.slot).collect::<Vec<_>>()),
@@ -508,11 +568,46 @@ impl Benchmark {
             Column::new("compute_units".into(), self.records.iter().map(|r| r.compute_units).collect::<Vec<_>>()),
         ])?;
 
+        if let Some(parent) = Path::new(&self.save_path).parent() {
+            fs::create_dir_all(parent)?;
+        }
         let mut file = File::create(&self.save_path)?;
         ParquetWriter::new(&mut file).finish(&mut df.clone())?;
 
         Ok(())
     }
+}
+
+fn sha256_path(path: &Path) -> eyre::Result<String> {
+    let mut file = File::open(path)?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0; 8192];
+
+    loop {
+        let read = file.read(&mut buf)?;
+        if read == 0 {
+            break;
+        }
+        hasher.update(&buf[..read]);
+    }
+
+    Ok(format!("{:x}", hasher.finalize()))
+}
+
+fn git_output(args: &[&str]) -> Option<String> {
+    let output = Command::new("git").args(args).output().ok()?;
+    output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+fn current_git_sha() -> String {
+    let Some(sha) = git_output(&["rev-parse", "HEAD"]) else {
+        return "unknown".to_string();
+    };
+
+    let dirty = Command::new("git").args(["diff", "--quiet"]).status().map(|status| !status.success()).unwrap_or(false);
+    let untracked = git_output(&["ls-files", "--others", "--exclude-standard"]).is_some_and(|files| !files.is_empty());
+
+    if dirty || untracked { format!("{sha}-dirty") } else { sha }
 }
 
 pub struct App {
@@ -592,6 +687,8 @@ impl App {
         let mints = vec![(src_token.addr, src_token.dec), (dst_token.addr, dst_token.dec)];
 
         let benchmark = Benchmark::new().range_from_human(*range, src_token.dec);
+        let config_hash = sha256_path(Path::new(&common.setup_path))?;
+        let git_sha = current_git_sha();
         let multi = MultiProgress::new();
 
         // Resolve each target to (Dex, market Pubkey)
@@ -619,6 +716,8 @@ impl App {
                     let pmm_accs = accs_map.get(&pmm).cloned().unwrap_or_default();
                     let benchmark = benchmark.clone();
                     let market_str = market.to_string();
+                    let config_hash = config_hash.clone();
+                    let git_sha = git_sha.clone();
 
                     s.spawn(move || -> eyre::Result<()> {
                         let spoof_for_programs = if matches!(call_type, CallType::Direct) { None } else { *spoof };
@@ -794,9 +893,54 @@ impl App {
                             market_str,
                             benchmark.time()
                         );
-                        benchmark.records(records.clone()).save_path(&filename).save().is_ok().then(|| {
-                            pb.println(format!("[{}] saved {} records to {}", pmm, records.len(), filename));
-                        });
+                        let parquet_path = if filename.ends_with(".parquet") { filename.clone() } else { format!("{filename}.parquet") };
+                        let benchmark_time = benchmark.time().to_string();
+                        let benchmark_range_raw = benchmark.range_raw();
+                        let saved_benchmark = benchmark.records(records.clone()).save_path(&filename);
+                        saved_benchmark.save()?;
+
+                        let metadata = BenchmarkMetadata {
+                            schema_version: 1,
+                            command: "pmm-sim benchmark".to_string(),
+                            output_path: parquet_path.clone(),
+                            benchmark_time,
+                            slot: env.slot.unwrap_or_default(),
+                            pmm: pmm.to_string(),
+                            market: market_str.clone(),
+                            caller_identity: via.clone(),
+                            call_type: match call_type {
+                                CallType::Cpi => "cpi".to_string(),
+                                CallType::Direct => "direct".to_string(),
+                            },
+                            spoof: spoof.map(|a| a.to_string()),
+                            src_token: BenchmarkTokenMetadata {
+                                symbol: src_token.symbol.clone(),
+                                mint: src_token.addr.to_string(),
+                                decimals: src_token.dec,
+                            },
+                            dst_token: BenchmarkTokenMetadata {
+                                symbol: dst_token.symbol.clone(),
+                                mint: dst_token.addr.to_string(),
+                                decimals: dst_token.dec,
+                            },
+                            amount_range: BenchmarkRangeMetadata { human: *range, raw: benchmark_range_raw },
+                            record_count: records.len(),
+                            warning_count: warn_cnt,
+                            jit_accounts: common.jit_accounts,
+                            jit_programs: common.jit_programs,
+                            jitodontfront: *jitodontfront,
+                            jitodontfront_acc: jitodontfront_pubkey.to_string(),
+                            account_source: if common.jit_accounts { "rpc".to_string() } else { "local".to_string() },
+                            program_source: if common.jit_programs { "rpc".to_string() } else { "local".to_string() },
+                            setup_path: common.setup_path.clone(),
+                            accounts_path: common.accounts_path.clone(),
+                            programs_path: common.programs_path.clone(),
+                            config_hash: config_hash.clone(),
+                            git_sha: git_sha.clone(),
+                        };
+                        metadata.save_for_parquet(&parquet_path)?;
+
+                        pb.println(format!("[{}] saved {} records to {}", pmm, records.len(), filename));
 
                         Ok(())
                     })

@@ -1,0 +1,98 @@
+name: simulated_swaps
+version: 1
+description: Local LiteSVM replay results normalized from benchmark outputs.
+primary_key:
+  - simulation_id
+fields:
+  - name: simulation_id
+    type: utf8
+    nullable: false
+    description: Stable row identifier.
+  - name: experiment_id
+    type: utf8
+    nullable: false
+    description: Benchmark or normalization run that produced the row.
+  - name: slot
+    type: uint64
+    nullable: false
+    description: Solana slot for the account state.
+  - name: block_time
+    type: datetime_ms
+    nullable: true
+    description: Solana block time when known.
+  - name: pmm
+    type: utf8
+    nullable: false
+    description: PMM label.
+  - name: market
+    type: utf8
+    nullable: false
+    description: Market or pool address.
+  - name: caller_identity
+    type: utf8
+    nullable: false
+    description: direct, magnus, jupiter, dflow, titan, okxlabs, or another caller label.
+  - name: input_mint
+    type: utf8
+    nullable: false
+    description: Input token mint.
+  - name: output_mint
+    type: utf8
+    nullable: false
+    description: Output token mint.
+  - name: swap_mode
+    type: utf8
+    nullable: false
+    description: exact-in or exact-out.
+  - name: amount_in
+    type: float64
+    nullable: false
+    description: Human-unit input amount.
+  - name: amount_out
+    type: float64
+    nullable: false
+    description: Human-unit output amount.
+  - name: reference_price
+    type: float64
+    nullable: true
+    description: Reference price used for spread when available.
+  - name: reference_source
+    type: utf8
+    nullable: false
+    description: Reference source label or not_available.
+  - name: spread_bps
+    type: float64
+    nullable: true
+    description: Simulated spread in basis points. Legacy rows use round-trip spread.
+  - name: compute_units
+    type: uint64
+    nullable: true
+    description: Compute units consumed by the forward simulation.
+  - name: success
+    type: bool
+    nullable: false
+    description: Whether the simulation succeeded.
+  - name: error_code
+    type: utf8
+    nullable: true
+    description: Error code or message when unsuccessful.
+  - name: amount_grid_id
+    type: utf8
+    nullable: true
+    description: Amount grid identifier when known.
+  - name: account_snapshot_hash
+    type: utf8
+    nullable: true
+    description: Hash of account snapshot state when available.
+  - name: raw_payload_id
+    type: utf8
+    nullable: false
+    description: Raw artifact row used to build this normalized row.
+  - name: config_hash
+    type: utf8
+    nullable: false
+    description: SHA-256 hash of the config used for normalization.
+  - name: git_sha
+    type: utf8
+    nullable: false
+    description: Git commit for the normalizer or generator.

@@ -1,0 +1,25 @@
+# Canonical pair profiles used by benchmark orchestration.
+
+[[pairs]]
+id = "wsol_usdc"
+src_token = "wsol"
+dst_token = "usdc"
+description = "Liquid SOL/USDC benchmark pair."
+pmms = [
+  "bisonfi",
+  "humidifi",
+  "humidifi-swap-v2",
+  "humidifi-swap-v3",
+  "solfi-v2",
+  "tessera",
+  "goonfi",
+]
+default_amount_grid = "smoke_wsol"
+
+[[pairs]]
+id = "usdt_usdc"
+src_token = "usdt"
+dst_token = "usdc"
+description = "Stablecoin pair currently backed by Obric v2 local fixtures."
+pmms = ["obric-v2"]
+default_amount_grid = "smoke_stable"
